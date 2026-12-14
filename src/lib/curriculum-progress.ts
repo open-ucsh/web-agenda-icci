@@ -74,6 +74,24 @@ export function getDependentCourses(
   return courses.filter((course) => course.code !== code && visited.has(course.code));
 }
 
+export function getNextCourseStatus(
+  current: CourseProgressStatus | null,
+): CourseProgressStatus | null {
+  if (current === null) {
+    return "in-progress";
+  }
+
+  if (current === "in-progress") {
+    return "approved";
+  }
+
+  if (current === "approved") {
+    return "failed";
+  }
+
+  return null;
+}
+
 export function updateCourseProgress(
   progress: CurriculumProgress,
   code: string,
