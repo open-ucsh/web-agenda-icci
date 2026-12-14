@@ -78,12 +78,7 @@ export default function App() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-text">
-      <Navbar
-        view={view}
-        onPeriodChange={setSelectedPeriod}
-        periods={PERIODS}
-        selectedPeriod={selectedPeriod}
-      />
+      <Navbar view={view} selectedPeriod={selectedPeriod} />
 
       <main
         aria-label={
