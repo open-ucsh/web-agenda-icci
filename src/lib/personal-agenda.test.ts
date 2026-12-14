@@ -10,7 +10,7 @@ import { parseDateKey } from "./dates";
 import type { Activity } from "@/types/activity";
 
 const schedule: PersonalSchedule = {
-  periodId: "2026-2",
+  periodId: "test-period",
   validFrom: "2026-10-01",
   validUntil: "2026-12-19",
   entries: [
@@ -30,7 +30,7 @@ const schedule: PersonalSchedule = {
 function activity(startTime: string, endTime: string): Activity {
   return {
     id: `${startTime}-${endTime}`,
-    periodId: "2026-2",
+    periodId: "test-period",
     courseId: "support",
     title: "Taller",
     type: "workshop",

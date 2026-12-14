@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronDown, CircleHelp, GraduationCap, Layers3, X } from "lucide-react";
+import { CalendarDays, CircleHelp, GraduationCap, Layers3, X } from "lucide-react";
 import { useId, useRef } from "react";
 
 import { AcademicDates } from "@/components/calendar/AcademicDates";
@@ -7,16 +7,9 @@ import type { AppView } from "@/hooks/use-app-view";
 
 import styles from "./Navbar.module.css";
 
-export interface AcademicPeriod {
-  id: string;
-  label: string;
-}
-
 interface NavbarProps {
   view: AppView;
-  periods: readonly AcademicPeriod[];
   selectedPeriod: string;
-  onPeriodChange: (periodId: string) => void;
 }
 
 const NAVIGATION = [
@@ -30,14 +23,7 @@ const NAVIGATION = [
   },
 ] as const;
 
-function compactPeriodLabel(period: AcademicPeriod): string {
-  const match = /^(\d{4})-([12])$/.exec(period.id);
-
-  return match ? `${match[1]} · ${match[2]}.º semestre` : period.label;
-}
-
-export function Navbar({ periods, selectedPeriod, onPeriodChange, view }: NavbarProps) {
-  const periodId = useId();
+export function Navbar({ selectedPeriod, view }: NavbarProps) {
   const helpTitleId = useId();
   const helpRef = useRef<HTMLDialogElement>(null);
   const helpButtonRef = useRef<HTMLButtonElement>(null);
@@ -71,25 +57,6 @@ export function Navbar({ periods, selectedPeriod, onPeriodChange, view }: Navbar
         </nav>
 
         <div className={styles.tools}>
-          <div className={styles.period}>
-            <label className="sr-only" htmlFor={periodId}>
-              Período académico
-            </label>
-            <select
-              className={styles.select}
-              id={periodId}
-              onChange={(event) => onPeriodChange(event.currentTarget.value)}
-              value={selectedPeriod}
-            >
-              {periods.map((period) => (
-                <option key={period.id} value={period.id}>
-                  {compactPeriodLabel(period)}
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden="true" className={styles.chevron} />
-          </div>
-
           <div className={styles.dates}>
             <AcademicDates periodId={selectedPeriod} />
           </div>

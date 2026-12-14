@@ -320,27 +320,6 @@
   margin: 0;
 }
 
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.875rem;
-}
-
-.legendItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.legendSample {
-  display: block;
-  width: 0.625rem;
-  height: 0.625rem;
-  border: 1px solid;
-  border-left-width: 3px;
-  border-radius: 2px;
-}
-
 .search input:focus-visible,
 .select:focus-visible,
 .empty button:focus-visible {

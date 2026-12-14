@@ -3,12 +3,14 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { CurriculumCourseCard } from "@/components/curriculum/CurriculumCourseCard";
 import { CurriculumSearchResults } from "@/components/curriculum/CurriculumSearchResults";
-import { CurriculumCourseDialog } from "@/components/curriculum/CurriculumCourseDialog";
-import { COURSE_PROGRESS_CONFIG } from "@/config/course-progress";
 import { CURRICULUM_COURSES, CURRICULUM_PLAN } from "@/data/curriculum";
 import { useCurriculumProgress } from "@/hooks/use-curriculum-progress";
 import { getCurriculumCredits } from "@/lib/curriculum";
-import { getApprovedCredits, getCourseDisplayStatus } from "@/lib/curriculum-progress";
+import {
+  getApprovedCredits,
+  getCourseDisplayStatus,
+  getNextCourseStatus,
+} from "@/lib/curriculum-progress";
 import type { CurriculumCourse } from "@/types/curriculum";
 
 import styles from "./CurriculumView.module.css";
@@ -31,8 +33,6 @@ function normalizeSearch(value: string): string {
 
 export function CurriculumView() {
   const id = useId();
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const [selectedCourse, setSelectedCourse] = useState<CurriculumCourse | null>(null);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -58,9 +58,9 @@ export function CurriculumView() {
     ? YEARS.filter((year) => courses.some((course) => Math.ceil(course.semester / 2) === year))
     : YEARS.slice(page * 3, page * 3 + 3);
 
-  function openCourse(course: CurriculumCourse, trigger: HTMLButtonElement): void {
-    triggerRef.current = trigger;
-    setSelectedCourse(course);
+  function cycleCourseStatus(course: CurriculumCourse): void {
+    const current = progress[course.code] ?? null;
+    setCourseStatus(course.code, getNextCourseStatus(current));
   }
 
   return (
@@ -143,7 +143,7 @@ export function CurriculumView() {
           <CurriculumSearchResults
             courses={courses}
             onClear={() => setQuery("")}
-            onOpen={openCourse}
+            onStatusChange={cycleCourseStatus}
             progress={progress}
             query={query}
           />
@@ -195,7 +195,7 @@ export function CurriculumView() {
                             <li key={course.code}>
                               <CurriculumCourseCard
                                 course={course}
-                                onOpen={openCourse}
+                                onStatusChange={cycleCourseStatus}
                                 status={getCourseDisplayStatus(
                                   course,
                                   CURRICULUM_COURSES,
@@ -219,24 +219,8 @@ export function CurriculumView() {
       </div>
 
       <footer className={styles.footer}>
-        <div aria-label="Estados de los ramos" className={styles.legend}>
-          {Object.entries(COURSE_PROGRESS_CONFIG).map(([value, config]) => (
-            <span className={styles.legendItem} key={value}>
-              <i aria-hidden="true" className={`${styles.legendSample} ${config.className}`} />
-              {config.label}
-            </span>
-          ))}
-        </div>
-        <p>Selecciona un ramo para ver sus requisitos o cambiar su estado.</p>
+        <p>Toca un ramo para cambiar su estado; se guarda automáticamente.</p>
       </footer>
-
-      <CurriculumCourseDialog
-        course={selectedCourse}
-        onClose={() => setSelectedCourse(null)}
-        onStatusChange={setCourseStatus}
-        progress={progress}
-        triggerRef={triggerRef}
-      />
     </section>
   );
 }

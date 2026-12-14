@@ -7,7 +7,7 @@ import type { CourseDisplayStatus } from "@/types/curriculum-progress";
 interface CurriculumCourseCardProps {
   course: CurriculumCourse;
   status: CourseDisplayStatus;
-  onOpen: (course: CurriculumCourse, trigger: HTMLButtonElement) => void;
+  onStatusChange: (course: CurriculumCourse) => void;
 }
 
 const ICONS = {
@@ -18,20 +18,24 @@ const ICONS = {
   failed: X,
 };
 
-export function CurriculumCourseCard({ course, status, onOpen }: CurriculumCourseCardProps) {
+export function CurriculumCourseCard({
+  course,
+  status,
+  onStatusChange,
+}: CurriculumCourseCardProps) {
   const config = COURSE_PROGRESS_CONFIG[status];
   const Icon = ICONS[status];
+  const label = status === "available" ? "Sin cursar" : config.label;
 
   return (
     <button
-      aria-haspopup="dialog"
-      aria-label={`${course.name}, ${course.credits} SCT. ${config.label}. Cambiar estado.`}
+      aria-label={`${course.name}. Estado: ${label}. Toca para avanzar al siguiente estado.`}
       className={[
         "flex h-24 w-full flex-col justify-between rounded border border-l-2 p-2.5 text-left transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
         config.className,
       ].join(" ")}
-      onClick={(event) => onOpen(course, event.currentTarget)}
-      title={`${course.name} · ${config.label}`}
+      onClick={() => onStatusChange(course)}
+      title={`${course.name} · ${label}. Toca para cambiar.`}
       type="button"
     >
       <span className="flex w-full items-start gap-2">
@@ -41,9 +45,9 @@ export function CurriculumCourseCard({ course, status, onOpen }: CurriculumCours
         <Icon aria-hidden="true" className={`mt-0.5 size-3.5 shrink-0 ${config.textClassName}`} />
       </span>
 
-      <span className="flex w-full justify-between gap-2 text-xs text-muted">
+      <span className="flex w-full justify-between gap-2 text-xs">
         <span className="font-mono">{course.code}</span>
-        <span className="tabular-nums">{course.credits} SCT</span>
+        <span className={`truncate ${config.textClassName}`}>{label}</span>
       </span>
     </button>
   );

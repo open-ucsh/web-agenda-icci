@@ -60,12 +60,30 @@ try:
 
         sections = [
             "// Archivo generado desde SQLite. No editar manualmente.",
+            'import type { AgendaAcademicDate } from "@/lib/supabase";',
+            'import type { Holiday, WeeklyActivitySchedule } from "@/types/activity";',
+            "",
+            "type SourcePeriod = {",
+            "  id: string;",
+            "  label: string;",
+            "  timezone: string;",
+            "  semesterEnd: string;",
+            "};",
         ]
+
+        types = {
+            "periods": "SourcePeriod",
+            "schedules": "WeeklyActivitySchedule",
+            "academicDates": "AgendaAcademicDate",
+            "holidays": "Holiday",
+        }
 
         for name, query in queries.items():
             rows = [dict(row) for row in connection.execute(query)]
             serialized = json.dumps(rows, ensure_ascii=False, indent=2)
-            sections.append(f"export const {name} = {serialized} as const;")
+            sections.append(
+                f"export const {name}: readonly {types[name]}[] = {serialized} as const;"
+            )
 
 except (RuntimeError, sqlite3.Error) as error:
     raise SystemExit(str(error)) from error

@@ -5,6 +5,7 @@ import {
   getCourseDisplayStatus,
   getCourseRequirements,
   getDependentCourses,
+  getNextCourseStatus,
   parseCurriculumProgress,
   updateCourseProgress,
 } from "@/lib/curriculum-progress";
@@ -56,6 +57,13 @@ describe("avance curricular", () => {
     expect(getCourseDisplayStatus(calculus, courses, progress)).toBe("blocked");
     expect(getCourseDisplayStatus(advanced, courses, progress)).toBe("blocked");
     expect(getCourseDisplayStatus(independent, courses, progress)).toBe("available");
+  });
+
+  it("cicla el estado del ramo con un toque", () => {
+    expect(getNextCourseStatus(null)).toBe("in-progress");
+    expect(getNextCourseStatus("in-progress")).toBe("approved");
+    expect(getNextCourseStatus("approved")).toBe("failed");
+    expect(getNextCourseStatus("failed")).toBeNull();
   });
 
   it("conserva aprobaciones históricas al cambiar un prerrequisito", () => {
